@@ -11,6 +11,7 @@ import {
   isLoginBlocked,
   recordLoginFailure,
 } from "@/lib/login-rate-limit";
+import { rememberPanelLocale } from "@/lib/panel-i18n";
 import { prisma } from "@/lib/prisma";
 
 export type CustomerAuthState = { error: string | null };
@@ -51,6 +52,7 @@ export async function loginCustomer(
     where: { expiresAt: { lte: new Date() } },
   });
   await createCustomerSession(user.id);
+  await rememberPanelLocale(formData.get("locale"));
   redirect("/portal");
 }
 

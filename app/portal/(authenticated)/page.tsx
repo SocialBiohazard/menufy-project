@@ -31,7 +31,7 @@ export default async function PortalPage() {
   ]);
   return (
     <div className="space-y-8">
-      <div><h1 className="text-2xl font-semibold">{t("Restaurant overview")}</h1><p className="text-muted-foreground">{t("Manage every location assigned to your account.")}</p></div>
+      <div className="panel-page-head"><div><h1 className="text-2xl font-semibold">{t("Restaurant overview")}</h1><p className="text-muted-foreground">{t("Manage every location assigned to your account.")}</p></div></div>
       <div className="grid gap-4 md:grid-cols-2">
         {memberships.map(({ role, restaurant }) => (
           <CustomerRestaurantCard

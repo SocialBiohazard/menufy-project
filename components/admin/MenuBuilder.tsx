@@ -189,10 +189,10 @@ export function MenuBuilder({
   }
 
   return (
-    <div className="grid gap-6 md:grid-cols-[280px_1fr]">
+    <div className="menu-builder">
       {/* Categories pane */}
       <aside className="flex flex-col gap-2">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-sm font-semibold text-muted-foreground">
             {t("Categories")}
           </h2>
@@ -221,7 +221,7 @@ export function MenuBuilder({
               }`}
             >
               <button
-                className="flex min-w-0 flex-1 items-center gap-2 text-left"
+                className="flex min-h-9 min-w-0 flex-1 items-center gap-2 text-start"
                 onClick={() => setSelectedId(c.id)}
               >
                 <span className="truncate text-sm font-medium">{c.name}</span>
@@ -229,7 +229,7 @@ export function MenuBuilder({
                   {c.items.length}
                 </span>
               </button>
-              <div className="flex opacity-100 transition sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100">
+              <div className="flex">
                 <Button
                   size="icon-xs"
                   variant="ghost"
@@ -277,7 +277,7 @@ export function MenuBuilder({
           </div>
         ) : (
           <>
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="font-semibold">{selected.name}</h2>
               <Button size="sm" onClick={() => setItemDialog({ open: true })}>
                 <Plus className="size-4" />

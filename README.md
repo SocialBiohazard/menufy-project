@@ -54,6 +54,31 @@ npx tsc --noEmit
 npm run build
 ```
 
+## Deniz Ajans homepage
+
+The main host serves the public homepage at / in the same ten languages as the restaurant menus, with a fictional
+restaurant demo. Operators still sign in at /login. Restaurant staff sign in
+at /portal/login. Existing published menus and custom hostnames use their own routes.
+
+Homepage enquiries are saved to PostgreSQL and appear in the operator dashboard
+under Menu enquiries. Replies use the operator's mail client. Apply the Prisma
+migrations before exposing the form and review the enquiry privacy page for
+your business before going live.
+
+## Agency settings
+
+Open /dashboard/settings to change your password, revoke other sessions, and
+review recent account activity. Operators listed in OPERATOR_EMAILS are agency
+owners. They can create and manage staff accounts from Settings. Staff have
+operator access to restaurants and customer workspaces across the agency. They
+cannot administer other operators.
+
+Share setup and recovery links privately. They are single-use and expire after
+30 minutes. There is no automatic email delivery. To recover a configured
+agency owner who cannot sign in, use the existing create-operator command with
+an allowlisted email and a securely supplied password. Customer accounts and
+location assignments are managed in Customers.
+
 ## Railway deployment
 
 The application runs as a persistent Next.js Node server, not as serverless functions.

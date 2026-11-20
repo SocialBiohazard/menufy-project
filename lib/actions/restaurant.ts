@@ -277,7 +277,7 @@ export async function togglePublish(
     body:
       actor.type === "CUSTOMER"
         ? `Changed by ${actor.email}`
-        : "Changed by Menufy",
+        : "Changed by Deniz Ajans",
     excludeCustomerUserId: actor.type === "CUSTOMER" ? actor.id : undefined,
   });
   revalidatePath("/dashboard");

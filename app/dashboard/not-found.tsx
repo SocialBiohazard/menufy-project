@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 
 export default function DashboardNotFound() {
   return (
-    <div className="rounded-xl border border-dashed bg-background p-10 text-center">
+    <div className="panel-state rounded-xl border border-dashed bg-background p-10 text-center">
       <Store className="mx-auto size-9 text-muted-foreground" />
       <h1 className="mt-4 text-xl font-semibold">Restaurant not found</h1>
       <p className="mt-2 text-muted-foreground">

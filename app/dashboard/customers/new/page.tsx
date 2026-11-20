@@ -16,7 +16,7 @@ export default async function NewCustomerPage() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
-      <div>
+      <div className="panel-page-head panel-page-heading">
         <Link href="/dashboard/customers" className="mb-3 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
           <ArrowLeft className="size-4" /> {t("Customer overview")}
         </Link>

@@ -92,8 +92,9 @@ export async function currentMenuData(id: string): Promise<MenuData | null> {
 
 export async function publishedSnapshotFor(
   id: string,
+  db: Pick<Prisma.TransactionClient, "restaurant"> = prisma,
 ): Promise<Prisma.InputJsonValue | null> {
-  const menu = await currentMenuData(id);
+  const menu = await db.restaurant.findUnique({ where: { id }, include: menuInclude });
   if (!menu) return null;
   const snapshot = JSON.parse(JSON.stringify(menu)) as Record<string, unknown>;
   // Never nest an older publication inside a newer one.

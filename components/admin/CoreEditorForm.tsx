@@ -54,7 +54,8 @@ const SETTINGS_SECTIONS = [
   { id: "footer", label: "Footer" },
   { id: "menu-notices", label: "Notices" },
   { id: "languages", label: "Languages" },
-  { id: "appearance", label: "Appearance" },
+  { id: "appearance", label: "Navigation" },
+  { id: "palette", label: "Colors (optional)" },
 ] as const;
 
 export interface CoreFormData {
@@ -287,394 +288,397 @@ export function CoreEditorForm({
   }
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="settings-layout">
       <nav
         aria-label={t("Settings sections")}
-        className="sticky top-[6.6rem] z-20 -mx-1 flex gap-1 overflow-x-auto rounded-lg border bg-background/95 p-1 shadow-sm backdrop-blur md:top-20"
+        className="settings-index"
       >
         {SETTINGS_SECTIONS.map((section) => (
           <a
             key={section.id}
             href={`#${section.id}`}
-            className="shrink-0 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
           >
               {t(section.label)}
           </a>
         ))}
       </nav>
 
-      {/* Basics */}
-      <Card id="basics" className="scroll-mt-36">
-        <CardHeader>
-          <CardTitle className="text-base">{t("Basics")}</CardTitle>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-4">
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="businessName">{t("Business name")}</Label>
-            <Input
-              id="businessName"
-              value={f.businessName}
-              onChange={(e) => set("businessName", e.target.value)}
-            />
-          </div>
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="slug">{t("Slug")}</Label>
-            <div className="flex items-center gap-1 text-sm text-muted-foreground">
-              <span>/</span>
+      <div className="settings-fields">
+        {/* Basics */}
+        <Card id="basics">
+          <CardHeader>
+            <CardTitle className="text-base"><h2>{t("Basics")}</h2></CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-4">
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="businessName">{t("Business name")}</Label>
               <Input
-                id="slug"
-                value={f.slug}
-                onChange={(e) => set("slug", slugify(e.target.value))}
-                disabled={customerMode}
+                id="businessName"
+                value={f.businessName}
+                onChange={(e) => set("businessName", e.target.value)}
               />
             </div>
-          </div>
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="businessType">{t("Business type")}</Label>
-            <Input
-              id="businessType"
-              value={f.businessType}
-              onChange={(e) => set("businessType", e.target.value)}
-              placeholder="e.g. Kebapçı"
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="slug">{t("Slug")}</Label>
+              <div className="flex items-center gap-1 text-sm text-muted-foreground">
+                <span>/</span>
+                <Input
+                  id="slug"
+                  value={f.slug}
+                  onChange={(e) => set("slug", slugify(e.target.value))}
+                  disabled={customerMode}
+                />
+              </div>
+            </div>
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="businessType">{t("Business type")}</Label>
+              <Input
+                id="businessType"
+                value={f.businessType}
+                onChange={(e) => set("businessType", e.target.value)}
+                placeholder="e.g. Kebapçı"
+              />
+            </div>
+            <div className="flex flex-col gap-2">
+              <Label>{t("Template")}</Label>
+              <Select
+                value={f.templateType}
+                onValueChange={(v) => set("templateType", v ?? f.templateType)}
+                disabled={customerMode}
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {themeOptions.map((o) => (
+                    <SelectItem key={o.value} value={o.value}>
+                      {o.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Branding */}
+        <Card id="branding">
+          <CardHeader>
+            <CardTitle className="text-base"><h2>{t("Branding")}</h2></CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-4">
+            <div className="flex flex-wrap gap-6">
+              <ImageField
+                ref={logoFieldRef}
+                value={f.logo}
+                onChange={(url) => set("logo", url)}
+                slug={f.slug}
+                kind="logo"
+                label="Logo"
+              />
+              <ImageField
+                ref={coverFieldRef}
+                value={f.coverImage}
+                onChange={(url) => set("coverImage", url)}
+                slug={f.slug}
+                kind="cover"
+                label="Cover image"
+              />
+            </div>
+            <LocalizedTextareas
+              label="Slogan"
+              values={[f.slogan, f.sloganEn, f.sloganAr, f.sloganRu, f.sloganDe, f.sloganFr, f.sloganEs, f.sloganIt, f.sloganPl, f.sloganZh]}
+              onChange={(index, value) => set(([
+                "slogan", "sloganEn", "sloganAr", "sloganRu", "sloganDe", "sloganFr", "sloganEs", "sloganIt", "sloganPl", "sloganZh",
+              ] as const)[index], value)}
+              rows={1}
             />
-          </div>
-          <div className="flex flex-col gap-2">
-            <Label>{t("Template")}</Label>
-            <Select
-              value={f.templateType}
-              onValueChange={(v) => set("templateType", v ?? f.templateType)}
-              disabled={customerMode}
+          </CardContent>
+        </Card>
+
+        <Card id="public-address">
+          <CardHeader>
+            <CardTitle className="text-base"><h2>{t("Splash and public address")}</h2></CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-4">
+            <label className="flex items-center gap-3 text-sm">
+              <Checkbox
+                checked={f.splashEnabled}
+                onCheckedChange={(checked) => set("splashEnabled", Boolean(checked))}
+              />
+              {t("Show the branded welcome screen before the menu")}
+            </label>
+            <ImageField
+              ref={splashFieldRef}
+              value={f.splashImage}
+              onChange={(url) => set("splashImage", url)}
+              slug={f.slug}
+              kind="splash"
+              label="Splash background (optional)"
+            />
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="publicHostname">{t("Custom hostname")}</Label>
+              <Input
+                id="publicHostname"
+                value={f.publicHostname}
+                onChange={(e) => set("publicHostname", e.target.value.trim().toLowerCase())}
+                placeholder="menu.example.com"
+                disabled={customerMode}
+              />
+              <p className="text-xs text-muted-foreground">
+                {t("Hostname only—no protocol or path. DNS is configured separately.")}
+              </p>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card id="restaurant-details">
+          <CardHeader>
+            <CardTitle className="text-base"><h2>{t("Restaurant details")}</h2></CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-4">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field
+                label="Established year"
+                value={f.establishedYear?.toString() ?? ""}
+                onChange={(v) => set("establishedYear", v ? Number(v) : null)}
+                placeholder="1978"
+                type="number"
+              />
+              <Field
+                label="Currency code"
+                value={f.currencyCode}
+                onChange={(v) => set("currencyCode", v.toUpperCase().slice(0, 3))}
+                placeholder="TRY"
+              />
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card id="footer">
+          <CardHeader>
+            <CardTitle className="text-base"><h2>{t("Restaurant footer")}</h2></CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-6">
+            <p className="text-sm text-muted-foreground">
+              {t("Empty fields are hidden automatically. Visibility switches let you keep saved information private.")}
+            </p>
+
+            <FooterBlock
+              label="Footer description"
+              visible={f.footerVisibility.description}
+              onVisible={(visible) => set("footerVisibility", { ...f.footerVisibility, description: visible })}
             >
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {themeOptions.map((o) => (
-                  <SelectItem key={o.value} value={o.value}>
-                    {o.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-        </CardContent>
-      </Card>
+              <LocalizedTextareas
+                label="Footer description"
+                values={[f.footerDescription, f.footerDescriptionEn, f.footerDescriptionAr, f.footerDescriptionRu, f.footerDescriptionDe, f.footerDescriptionFr, f.footerDescriptionEs, f.footerDescriptionIt, f.footerDescriptionPl, f.footerDescriptionZh]}
+                onChange={(index, value) => set(([
+                  "footerDescription", "footerDescriptionEn", "footerDescriptionAr", "footerDescriptionRu", "footerDescriptionDe", "footerDescriptionFr", "footerDescriptionEs", "footerDescriptionIt", "footerDescriptionPl", "footerDescriptionZh",
+                ] as const)[index], value)}
+              />
+            </FooterBlock>
 
-      {/* Branding */}
-      <Card id="branding" className="scroll-mt-36">
-        <CardHeader>
-          <CardTitle className="text-base">{t("Branding")}</CardTitle>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-4">
-          <div className="flex flex-wrap gap-6">
-            <ImageField
-              ref={logoFieldRef}
-              value={f.logo}
-              onChange={(url) => set("logo", url)}
-              slug={f.slug}
-              kind="logo"
-              label="Logo"
-            />
-            <ImageField
-              ref={coverFieldRef}
-              value={f.coverImage}
-              onChange={(url) => set("coverImage", url)}
-              slug={f.slug}
-              kind="cover"
-              label="Cover image"
-            />
-          </div>
-          <LocalizedTextareas
-            label="Slogan"
-            values={[f.slogan, f.sloganEn, f.sloganAr, f.sloganRu, f.sloganDe, f.sloganFr, f.sloganEs, f.sloganIt, f.sloganPl, f.sloganZh]}
-            onChange={(index, value) => set(([
-              "slogan", "sloganEn", "sloganAr", "sloganRu", "sloganDe", "sloganFr", "sloganEs", "sloganIt", "sloganPl", "sloganZh",
-            ] as const)[index], value)}
-            rows={1}
-          />
-        </CardContent>
-      </Card>
+            <div className="grid gap-4 lg:grid-cols-2">
+              <FooterTextField field="phone" label="Phone" value={f.phone} onChange={(v) => set("phone", v)} visibility={f.footerVisibility} onVisibility={(next) => set("footerVisibility", next)} placeholder="+90 …" />
+              <FooterTextField field="whatsapp" label="WhatsApp number" value={f.whatsappNumber} onChange={(v) => set("whatsappNumber", v)} visibility={f.footerVisibility} onVisibility={(next) => set("footerVisibility", next)} placeholder={t("Leave blank to use the phone number")} />
+              <FooterTextField field="email" label="Email" value={f.email} onChange={(v) => set("email", v)} visibility={f.footerVisibility} onVisibility={(next) => set("footerVisibility", next)} placeholder="hello@example.com" type="email" />
+              <FooterTextField field="website" label="Website URL" value={f.websiteUrl} onChange={(v) => set("websiteUrl", v)} visibility={f.footerVisibility} onVisibility={(next) => set("footerVisibility", next)} placeholder="https://…" type="url" />
+            </div>
 
-      <Card id="public-address" className="scroll-mt-36">
-        <CardHeader>
-          <CardTitle className="text-base">{t("Splash and public address")}</CardTitle>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-4">
-          <label className="flex items-center gap-3 text-sm">
-            <Checkbox
-              checked={f.splashEnabled}
-              onCheckedChange={(checked) => set("splashEnabled", Boolean(checked))}
-            />
-            {t("Show the branded welcome screen before the menu")}
-          </label>
-          <ImageField
-            ref={splashFieldRef}
-            value={f.splashImage}
-            onChange={(url) => set("splashImage", url)}
-            slug={f.slug}
-            kind="splash"
-            label="Splash background (optional)"
-          />
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="publicHostname">{t("Custom hostname")}</Label>
-            <Input
-              id="publicHostname"
-              value={f.publicHostname}
-              onChange={(e) => set("publicHostname", e.target.value.trim().toLowerCase())}
-              placeholder="menu.example.com"
-              disabled={customerMode}
+            <FooterBlock
+              label="Address"
+              visible={f.footerVisibility.address}
+              onVisible={(visible) => set("footerVisibility", { ...f.footerVisibility, address: visible })}
+            >
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Field label="District" value={f.district} onChange={(v) => set("district", v)} />
+                <Field label="City" value={f.city} onChange={(v) => set("city", v)} />
+              </div>
+              <Textarea value={f.address} onChange={(e) => set("address", e.target.value)} rows={2} placeholder={t("Street address")} />
+            </FooterBlock>
+
+            <div className="grid gap-4 lg:grid-cols-2">
+              <FooterTextField field="maps" label="Google Maps URL" value={f.googleMapsUrl} onChange={(v) => set("googleMapsUrl", v)} visibility={f.footerVisibility} onVisibility={(next) => set("footerVisibility", next)} placeholder={t("Optional; generated from the address when empty")} type="url" />
+              <FooterTextField field="reviews" label="Google Reviews URL" value={f.googleReviewsUrl} onChange={(v) => set("googleReviewsUrl", v)} visibility={f.footerVisibility} onVisibility={(next) => set("footerVisibility", next)} type="url" />
+            </div>
+
+            <FooterBlock
+              label="Opening hours"
+              visible={f.footerVisibility.hours}
+              onVisible={(visible) => set("footerVisibility", { ...f.footerVisibility, hours: visible })}
+            >
+              <Field label="Restaurant timezone" value={f.timezone} onChange={(v) => set("timezone", v)} placeholder="Europe/Istanbul" />
+              <WeeklyHoursEditor value={f.weeklyHours} onChange={(weeklyHours) => set("weeklyHours", weeklyHours)} />
+            </FooterBlock>
+
+            <div>
+              <h3 className="mb-3 text-sm font-semibold">{t("Social media")}</h3>
+              <div className="grid gap-4 lg:grid-cols-2">
+                <FooterTextField field="instagram" label="Instagram URL" value={f.instagramUrl} onChange={(v) => set("instagramUrl", v)} visibility={f.footerVisibility} onVisibility={(next) => set("footerVisibility", next)} type="url" />
+                <FooterTextField field="facebook" label="Facebook URL" value={f.facebookUrl} onChange={(v) => set("facebookUrl", v)} visibility={f.footerVisibility} onVisibility={(next) => set("footerVisibility", next)} type="url" />
+                <FooterTextField field="tiktok" label="TikTok URL" value={f.tiktokUrl} onChange={(v) => set("tiktokUrl", v)} visibility={f.footerVisibility} onVisibility={(next) => set("footerVisibility", next)} type="url" />
+                <FooterTextField field="x" label="X URL" value={f.xUrl} onChange={(v) => set("xUrl", v)} visibility={f.footerVisibility} onVisibility={(next) => set("footerVisibility", next)} type="url" />
+                <FooterTextField field="youtube" label="YouTube URL" value={f.youtubeUrl} onChange={(v) => set("youtubeUrl", v)} visibility={f.footerVisibility} onVisibility={(next) => set("footerVisibility", next)} type="url" />
+              </div>
+            </div>
+
+            <FooterTextField
+              field="copyright"
+              label="Copyright line"
+              value={f.footerCopyright}
+              onChange={(v) => set("footerCopyright", v)}
+              visibility={f.footerVisibility}
+              onVisibility={(next) => set("footerVisibility", next)}
+              placeholder={`© ${new Date().getFullYear()} ${f.businessName}.`}
             />
             <p className="text-xs text-muted-foreground">
-              {t("Hostname only—no protocol or path. DNS is configured separately.")}
+              {t("Leave copyright empty to use the automatically generated line.")}
             </p>
-          </div>
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
 
-      <Card id="restaurant-details" className="scroll-mt-36">
-        <CardHeader>
-          <CardTitle className="text-base">{t("Restaurant details")}</CardTitle>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-4">
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field
-              label="Established year"
-              value={f.establishedYear?.toString() ?? ""}
-              onChange={(v) => set("establishedYear", v ? Number(v) : null)}
-              placeholder="1978"
-              type="number"
-            />
-            <Field
-              label="Currency code"
-              value={f.currencyCode}
-              onChange={(v) => set("currencyCode", v.toUpperCase().slice(0, 3))}
-              placeholder="TRY"
-            />
-          </div>
-        </CardContent>
-      </Card>
-
-      <Card id="footer" className="scroll-mt-36">
-        <CardHeader>
-          <CardTitle className="text-base">{t("Restaurant footer")}</CardTitle>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-6">
-          <p className="text-sm text-muted-foreground">
-            {t("Empty fields are hidden automatically. Visibility switches let you keep saved information private.")}
-          </p>
-
-          <FooterBlock
-            label="Footer description"
-            visible={f.footerVisibility.description}
-            onVisible={(visible) => set("footerVisibility", { ...f.footerVisibility, description: visible })}
-          >
+        <Card id="menu-notices">
+          <CardHeader>
+            <CardTitle className="text-base"><h2>{t("Menu notices")}</h2></CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-4">
             <LocalizedTextareas
-              label="Footer description"
-              values={[f.footerDescription, f.footerDescriptionEn, f.footerDescriptionAr, f.footerDescriptionRu, f.footerDescriptionDe, f.footerDescriptionFr, f.footerDescriptionEs, f.footerDescriptionIt, f.footerDescriptionPl, f.footerDescriptionZh]}
-              onChange={(index, value) => set(([
-                "footerDescription", "footerDescriptionEn", "footerDescriptionAr", "footerDescriptionRu", "footerDescriptionDe", "footerDescriptionFr", "footerDescriptionEs", "footerDescriptionIt", "footerDescriptionPl", "footerDescriptionZh",
-              ] as const)[index], value)}
+              label="KDV / tax notice"
+              values={[f.kdvNotice, f.kdvNoticeEn, f.kdvNoticeAr, f.kdvNoticeRu, f.kdvNoticeDe, f.kdvNoticeFr, f.kdvNoticeEs, f.kdvNoticeIt, f.kdvNoticePl, f.kdvNoticeZh]}
+              onChange={(index, value) => set((["kdvNotice", "kdvNoticeEn", "kdvNoticeAr", "kdvNoticeRu", "kdvNoticeDe", "kdvNoticeFr", "kdvNoticeEs", "kdvNoticeIt", "kdvNoticePl", "kdvNoticeZh"] as const)[index], value)}
             />
-          </FooterBlock>
+            <Field
+              label="Last price update"
+              value={f.lastPriceChangeAt}
+              onChange={(v) => set("lastPriceChangeAt", v)}
+              type="date"
+            />
+            <LocalizedTextareas
+              label="Allergen notice"
+              values={[f.allergenNotice, f.allergenNoticeEn, f.allergenNoticeAr, f.allergenNoticeRu, f.allergenNoticeDe, f.allergenNoticeFr, f.allergenNoticeEs, f.allergenNoticeIt, f.allergenNoticePl, f.allergenNoticeZh]}
+              onChange={(index, value) => set((["allergenNotice", "allergenNoticeEn", "allergenNoticeAr", "allergenNoticeRu", "allergenNoticeDe", "allergenNoticeFr", "allergenNoticeEs", "allergenNoticeIt", "allergenNoticePl", "allergenNoticeZh"] as const)[index], value)}
+            />
+            <LocalizedTextareas
+              label="Nutrition notice"
+              values={[f.nutritionNotice, f.nutritionNoticeEn, f.nutritionNoticeAr, f.nutritionNoticeRu, f.nutritionNoticeDe, f.nutritionNoticeFr, f.nutritionNoticeEs, f.nutritionNoticeIt, f.nutritionNoticePl, f.nutritionNoticeZh]}
+              onChange={(index, value) => set((["nutritionNotice", "nutritionNoticeEn", "nutritionNoticeAr", "nutritionNoticeRu", "nutritionNoticeDe", "nutritionNoticeFr", "nutritionNoticeEs", "nutritionNoticeIt", "nutritionNoticePl", "nutritionNoticeZh"] as const)[index], value)}
+            />
+            <p className="text-xs text-muted-foreground">
+              {t("Leave notices and dates blank when the restaurant has not supplied or approved the facts.")}
+            </p>
+          </CardContent>
+        </Card>
 
-          <div className="grid gap-4 lg:grid-cols-2">
-            <FooterTextField field="phone" label="Phone" value={f.phone} onChange={(v) => set("phone", v)} visibility={f.footerVisibility} onVisibility={(next) => set("footerVisibility", next)} placeholder="+90 …" />
-            <FooterTextField field="whatsapp" label="WhatsApp number" value={f.whatsappNumber} onChange={(v) => set("whatsappNumber", v)} visibility={f.footerVisibility} onVisibility={(next) => set("footerVisibility", next)} placeholder={t("Leave blank to use the phone number")} />
-            <FooterTextField field="email" label="Email" value={f.email} onChange={(v) => set("email", v)} visibility={f.footerVisibility} onVisibility={(next) => set("footerVisibility", next)} placeholder="hello@example.com" type="email" />
-            <FooterTextField field="website" label="Website URL" value={f.websiteUrl} onChange={(v) => set("websiteUrl", v)} visibility={f.footerVisibility} onVisibility={(next) => set("footerVisibility", next)} placeholder="https://…" type="url" />
-          </div>
-
-          <FooterBlock
-            label="Address"
-            visible={f.footerVisibility.address}
-            onVisible={(visible) => set("footerVisibility", { ...f.footerVisibility, address: visible })}
-          >
-            <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="District" value={f.district} onChange={(v) => set("district", v)} />
-              <Field label="City" value={f.city} onChange={(v) => set("city", v)} />
-            </div>
-            <Textarea value={f.address} onChange={(e) => set("address", e.target.value)} rows={2} placeholder={t("Street address")} />
-          </FooterBlock>
-
-          <div className="grid gap-4 lg:grid-cols-2">
-            <FooterTextField field="maps" label="Google Maps URL" value={f.googleMapsUrl} onChange={(v) => set("googleMapsUrl", v)} visibility={f.footerVisibility} onVisibility={(next) => set("footerVisibility", next)} placeholder={t("Optional; generated from the address when empty")} type="url" />
-            <FooterTextField field="reviews" label="Google Reviews URL" value={f.googleReviewsUrl} onChange={(v) => set("googleReviewsUrl", v)} visibility={f.footerVisibility} onVisibility={(next) => set("footerVisibility", next)} type="url" />
-          </div>
-
-          <FooterBlock
-            label="Opening hours"
-            visible={f.footerVisibility.hours}
-            onVisible={(visible) => set("footerVisibility", { ...f.footerVisibility, hours: visible })}
-          >
-            <Field label="Restaurant timezone" value={f.timezone} onChange={(v) => set("timezone", v)} placeholder="Europe/Istanbul" />
-            <WeeklyHoursEditor value={f.weeklyHours} onChange={(weeklyHours) => set("weeklyHours", weeklyHours)} />
-          </FooterBlock>
-
-          <div>
-            <h3 className="mb-3 text-sm font-semibold">{t("Social media")}</h3>
-            <div className="grid gap-4 lg:grid-cols-2">
-              <FooterTextField field="instagram" label="Instagram URL" value={f.instagramUrl} onChange={(v) => set("instagramUrl", v)} visibility={f.footerVisibility} onVisibility={(next) => set("footerVisibility", next)} type="url" />
-              <FooterTextField field="facebook" label="Facebook URL" value={f.facebookUrl} onChange={(v) => set("facebookUrl", v)} visibility={f.footerVisibility} onVisibility={(next) => set("footerVisibility", next)} type="url" />
-              <FooterTextField field="tiktok" label="TikTok URL" value={f.tiktokUrl} onChange={(v) => set("tiktokUrl", v)} visibility={f.footerVisibility} onVisibility={(next) => set("footerVisibility", next)} type="url" />
-              <FooterTextField field="x" label="X URL" value={f.xUrl} onChange={(v) => set("xUrl", v)} visibility={f.footerVisibility} onVisibility={(next) => set("footerVisibility", next)} type="url" />
-              <FooterTextField field="youtube" label="YouTube URL" value={f.youtubeUrl} onChange={(v) => set("youtubeUrl", v)} visibility={f.footerVisibility} onVisibility={(next) => set("footerVisibility", next)} type="url" />
-            </div>
-          </div>
-
-          <FooterTextField
-            field="copyright"
-            label="Copyright line"
-            value={f.footerCopyright}
-            onChange={(v) => set("footerCopyright", v)}
-            visibility={f.footerVisibility}
-            onVisibility={(next) => set("footerVisibility", next)}
-            placeholder={`© ${new Date().getFullYear()} ${f.businessName}.`}
-          />
-          <p className="text-xs text-muted-foreground">
-            {t("Leave copyright empty to use the automatically generated line.")}
-          </p>
-        </CardContent>
-      </Card>
-
-      <Card id="menu-notices" className="scroll-mt-36">
-        <CardHeader>
-          <CardTitle className="text-base">{t("Menu notices")}</CardTitle>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-4">
-          <LocalizedTextareas
-            label="KDV / tax notice"
-            values={[f.kdvNotice, f.kdvNoticeEn, f.kdvNoticeAr, f.kdvNoticeRu, f.kdvNoticeDe, f.kdvNoticeFr, f.kdvNoticeEs, f.kdvNoticeIt, f.kdvNoticePl, f.kdvNoticeZh]}
-            onChange={(index, value) => set((["kdvNotice", "kdvNoticeEn", "kdvNoticeAr", "kdvNoticeRu", "kdvNoticeDe", "kdvNoticeFr", "kdvNoticeEs", "kdvNoticeIt", "kdvNoticePl", "kdvNoticeZh"] as const)[index], value)}
-          />
-          <Field
-            label="Last price update"
-            value={f.lastPriceChangeAt}
-            onChange={(v) => set("lastPriceChangeAt", v)}
-            type="date"
-          />
-          <LocalizedTextareas
-            label="Allergen notice"
-            values={[f.allergenNotice, f.allergenNoticeEn, f.allergenNoticeAr, f.allergenNoticeRu, f.allergenNoticeDe, f.allergenNoticeFr, f.allergenNoticeEs, f.allergenNoticeIt, f.allergenNoticePl, f.allergenNoticeZh]}
-            onChange={(index, value) => set((["allergenNotice", "allergenNoticeEn", "allergenNoticeAr", "allergenNoticeRu", "allergenNoticeDe", "allergenNoticeFr", "allergenNoticeEs", "allergenNoticeIt", "allergenNoticePl", "allergenNoticeZh"] as const)[index], value)}
-          />
-          <LocalizedTextareas
-            label="Nutrition notice"
-            values={[f.nutritionNotice, f.nutritionNoticeEn, f.nutritionNoticeAr, f.nutritionNoticeRu, f.nutritionNoticeDe, f.nutritionNoticeFr, f.nutritionNoticeEs, f.nutritionNoticeIt, f.nutritionNoticePl, f.nutritionNoticeZh]}
-            onChange={(index, value) => set((["nutritionNotice", "nutritionNoticeEn", "nutritionNoticeAr", "nutritionNoticeRu", "nutritionNoticeDe", "nutritionNoticeFr", "nutritionNoticeEs", "nutritionNoticeIt", "nutritionNoticePl", "nutritionNoticeZh"] as const)[index], value)}
-          />
-          <p className="text-xs text-muted-foreground">
-            {t("Leave notices and dates blank when the restaurant has not supplied or approved the facts.")}
-          </p>
-        </CardContent>
-      </Card>
-
-      {/* Languages */}
-      <Card id="languages" className="scroll-mt-36">
-        <CardHeader>
-          <CardTitle className="text-base">{t("Languages")}</CardTitle>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-4">
-          <div className="flex flex-col gap-2">
-            <Label>{t("Enabled languages")}</Label>
-            <div className="flex flex-wrap gap-4">
-              {LANGS.map((l) => (
-                <label key={l} className="flex items-center gap-2 text-sm">
-                  <Checkbox
-                    checked={f.enabledLangs.includes(l)}
-                    onCheckedChange={() => toggleLang(l)}
-                  />
-                  {LANG_LABEL[l]}
-                </label>
-              ))}
-            </div>
-          </div>
-          <div className="flex flex-col gap-2">
-            <Label>{t("Default language")}</Label>
-            <Select
-              value={f.defaultLang}
-              onValueChange={(v) => v && set("defaultLang", v as Lang)}
-            >
-              <SelectTrigger className="w-48">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {f.enabledLangs.map((l) => (
-                  <SelectItem key={l} value={l}>
+        {/* Languages */}
+        <Card id="languages">
+          <CardHeader>
+            <CardTitle className="text-base"><h2>{t("Languages")}</h2></CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-4">
+            <div className="flex flex-col gap-2">
+              <Label>{t("Enabled languages")}</Label>
+              <div className="flex flex-wrap gap-4">
+                {LANGS.map((l) => (
+                  <label key={l} className="flex items-center gap-2 text-sm">
+                    <Checkbox
+                      checked={f.enabledLangs.includes(l)}
+                      onCheckedChange={() => toggleLang(l)}
+                    />
                     {LANG_LABEL[l]}
-                  </SelectItem>
+                  </label>
                 ))}
-              </SelectContent>
-            </Select>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Navigation */}
-      <Card id="appearance" className="scroll-mt-36">
-        <CardHeader>
-          <CardTitle className="text-base">{t("Navigation")}</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="flex flex-col gap-2">
-            <Label>{t("Category navigation style")}</Label>
-            <Select
-              value={f.categoryNavigationStyle}
-              onValueChange={(v) =>
-                v && set("categoryNavigationStyle", v as CoreFormData["categoryNavigationStyle"])
-              }
-            >
-              <SelectTrigger className="w-56">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="DRILLDOWN">{t("Drilldown (sticky tabs)")}</SelectItem>
-                <SelectItem value="ACCORDION">{t("Accordion")}</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Palette overrides */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">{t("Colors (optional)")}</CardTitle>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-3">
-          <p className="text-sm text-muted-foreground">
-            {t("Override the template's palette. Unchecked = use the template default.")}
-          </p>
-          {OVERRIDES.map((o) => {
-            const val = f[o.key] as string;
-            const enabled = val !== "";
-            const def = themeDefaults[o.token];
-            return (
-              <div key={o.key} className="flex items-center gap-3">
-                <Checkbox
-                  checked={enabled}
-                  onCheckedChange={(c) => set(o.key, c ? def : "")}
-                />
-                <Label className="w-24 shrink-0">{o.label}</Label>
-                <input
-                  type="color"
-                  disabled={!enabled}
-                  value={enabled ? val : def}
-                  onChange={(e) => set(o.key, e.target.value)}
-                  className="h-8 w-12 cursor-pointer rounded border disabled:opacity-40"
-                />
-                <span className="font-mono text-xs text-muted-foreground">
-                  {enabled ? val : `default ${def}`}
-                </span>
               </div>
-            );
-          })}
-        </CardContent>
-      </Card>
+            </div>
+            <div className="flex flex-col gap-2">
+              <Label>{t("Default language")}</Label>
+              <Select
+                value={f.defaultLang}
+                onValueChange={(v) => v && set("defaultLang", v as Lang)}
+              >
+                <SelectTrigger className="w-48">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {f.enabledLangs.map((l) => (
+                    <SelectItem key={l} value={l}>
+                      {LANG_LABEL[l]}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </CardContent>
+        </Card>
 
-      <div className="sticky bottom-4 flex justify-end">
-        <Button onClick={onSave} disabled={pending} size="lg" className="shadow-lg">
-          {pending ? t("Saving…") : t("Save changes")}
-        </Button>
+        {/* Navigation */}
+        <Card id="appearance">
+          <CardHeader>
+            <CardTitle className="text-base"><h2>{t("Navigation")}</h2></CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="flex flex-col gap-2">
+              <Label>{t("Category navigation style")}</Label>
+              <Select
+                value={f.categoryNavigationStyle}
+                onValueChange={(v) =>
+                  v && set("categoryNavigationStyle", v as CoreFormData["categoryNavigationStyle"])
+                }
+              >
+                <SelectTrigger className="w-56">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="DRILLDOWN">{t("Drilldown (sticky tabs)")}</SelectItem>
+                  <SelectItem value="ACCORDION">{t("Accordion")}</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Palette overrides */}
+        <Card id="palette">
+          <CardHeader>
+            <CardTitle className="text-base"><h2>{t("Colors (optional)")}</h2></CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-3">
+            <p className="text-sm text-muted-foreground">
+              {t("Override the template's palette. Unchecked = use the template default.")}
+            </p>
+            {OVERRIDES.map((o) => {
+              const val = f[o.key] as string;
+              const enabled = val !== "";
+              const def = themeDefaults[o.token];
+              return (
+                <div key={o.key} className="flex flex-wrap items-center gap-3">
+                  <Checkbox
+                    aria-label={t(o.label)}
+                    checked={enabled}
+                    onCheckedChange={(c) => set(o.key, c ? def : "")}
+                  />
+                  <Label htmlFor={o.key} className="w-24 shrink-0">{t(o.label)}</Label>
+                  <input
+                    id={o.key}
+                    type="color"
+                    disabled={!enabled}
+                    value={enabled ? val : def}
+                    onChange={(e) => set(o.key, e.target.value)}
+                    className="h-8 w-12 cursor-pointer rounded border disabled:opacity-40"
+                  />
+                  <span className="font-mono text-xs text-muted-foreground">
+                    {enabled ? val : `default ${def}`}
+                  </span>
+                </div>
+              );
+            })}
+          </CardContent>
+        </Card>
+
+        <div className="settings-save">
+          <Button onClick={onSave} disabled={pending} size="lg">
+            {pending ? t("Saving…") : t("Save changes")}
+          </Button>
+        </div>
       </div>
     </div>
   );

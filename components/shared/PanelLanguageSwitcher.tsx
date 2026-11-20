@@ -30,7 +30,13 @@ export function PanelLanguageSwitcher({ compact = false }: { compact?: boolean }
         body: JSON.stringify({ locale: nextLocale }),
       });
       if (!response.ok) throw new Error("Could not save language");
-      window.location.reload();
+      const url = new URL(window.location.href);
+      if (url.searchParams.has("lang") && ["/login", "/portal/login"].includes(url.pathname)) {
+        url.searchParams.delete("lang");
+        window.location.replace(url);
+      } else {
+        window.location.reload();
+      }
     } finally {
       setPending(false);
     }
@@ -44,7 +50,7 @@ export function PanelLanguageSwitcher({ compact = false }: { compact?: boolean }
           disabled={pending}
           aria-label={`${t("Interface language")}: ${PANEL_LOCALE_LABELS[locale]}`}
           title={t("Interface language")}
-          className="inline-flex size-9 shrink-0 items-center justify-center rounded-md border bg-background text-foreground shadow-xs outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
+          className="panel-locale-trigger inline-flex size-9 shrink-0 items-center justify-center rounded-md border bg-background text-foreground shadow-xs outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
         >
           <Languages className="size-4" aria-hidden="true" />
         </DropdownMenuTrigger>

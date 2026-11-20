@@ -12,13 +12,14 @@ import {
   isLoginBlocked,
   recordLoginFailure,
 } from "@/lib/login-rate-limit";
-import { isOperatorEmail } from "@/lib/operator-access";
+import { hasOperatorAccess, localOperatorAlias } from "@/lib/operator-access";
+import { rememberPanelLocale } from "@/lib/panel-i18n";
 import { prisma } from "@/lib/prisma";
 
 export type LoginState = { error: string | null };
 
 const loginSchema = z.object({
-  email: z.email(),
+  email: z.string().trim().min(1).max(254).toLowerCase(),
   password: z.string().min(1).max(128),
 });
 
@@ -32,17 +33,17 @@ export async function loginOperator(
   });
   if (!parsed.success) return { error: "Invalid email or password" };
 
-  const email = parsed.data.email.trim().toLowerCase();
+  const alias = localOperatorAlias();
+  const email = alias && parsed.data.email === alias.username ? alias.email : parsed.data.email;
+  if (!z.email().safeParse(email).success) return { error: "Invalid email or password" };
   const rateLimitKey = `operator:${email}`;
   if (isLoginBlocked(rateLimitKey)) {
     return { error: "Too many attempts. Try again in 15 minutes." };
   }
 
-  const operator = isOperatorEmail(email)
-    ? await prisma.operator.findUnique({ where: { email } })
-    : null;
+  const operator = await prisma.operator.findUnique({ where: { email } });
   const valid =
-    operator?.isActive &&
+    operator && hasOperatorAccess(operator) &&
     (await verifyPassword(parsed.data.password, operator.passwordHash));
 
   if (!valid || !operator) {
@@ -54,7 +55,8 @@ export async function loginOperator(
   await prisma.operatorSession.deleteMany({
     where: { expiresAt: { lte: new Date() } },
   });
-  await createOperatorSession(operator.id);
+  if (!await createOperatorSession(operator.id, operator.passwordHash)) return { error: "Invalid email or password" };
+  await rememberPanelLocale(formData.get("locale"));
   redirect("/dashboard");
 }
 

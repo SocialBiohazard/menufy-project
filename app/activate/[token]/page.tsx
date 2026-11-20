@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import Link from "next/link";
 import { CircleAlert } from "lucide-react";
+import { AuthShell } from "@/components/shared/AuthShell";
 import { ActivationForm } from "@/components/customer/ActivationForm";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -23,11 +24,11 @@ export default async function ActivatePage({
         ? "This activation link has already been used."
         : "This activation link has expired.";
     return (
-      <main className="flex min-h-dvh items-center justify-center bg-muted/40 p-4">
-        <Card className="w-full max-w-md">
+      <AuthShell>
+        <Card className="auth-card">
           <CardHeader>
             <CircleAlert className="mb-2 size-8 text-amber-600" />
-            <CardTitle>Activation link unavailable</CardTitle>
+            <CardTitle className="auth-title"><h1>Activation link unavailable</h1></CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <p className="text-sm text-muted-foreground">
@@ -39,8 +40,8 @@ export default async function ActivatePage({
             </Button>
           </CardContent>
         </Card>
-      </main>
+      </AuthShell>
     );
   }
-  return <main className="flex min-h-dvh items-center justify-center bg-muted/40 p-4"><ActivationForm token={token} email={invitation.email} /></main>;
+  return <AuthShell><ActivationForm token={token} email={invitation.email} /></AuthShell>;
 }

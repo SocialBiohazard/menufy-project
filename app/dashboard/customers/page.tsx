@@ -47,7 +47,7 @@ export default async function CustomerManagementPage() {
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+      <div className="panel-page-head">
         <div>
         <Link href="/dashboard" className="mb-3 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><ArrowLeft className="size-4" /> {t("Dashboard")}</Link>
         <h1 className="text-2xl font-semibold">{t("Customer workspaces")}</h1>

@@ -1,3 +1,4 @@
+import { operatorSettingsCopy } from "./operator-settings-copy";
 import { RU_PANEL } from "@/lib/panel-i18n-ru";
 import { EXTRA_PANEL } from "@/lib/panel-i18n-extra";
 
@@ -40,6 +41,14 @@ const tr = {
   "Interface language": "Arayüz dili",
   "All restaurants": "Tüm restoranlar",
   "Restaurant overview": "Restoran genel bakışı",
+  "Operator dashboard": "Operatör paneli",
+  "Username or email": "Kullanıcı adı veya e-posta",
+  "Menu enquiries": "Menü talepleri",
+  "Requests submitted through the Deniz Ajans homepage.": "Deniz Ajans ana sayfasından gönderilen talepler.",
+  "No enquiries yet.": "Henüz talep yok.",
+  "Enquiry pages": "Talep sayfaları",
+  "Previous page": "Önceki sayfa",
+  "Next page": "Sonraki sayfa",
   "Restaurant workspace": "Restoran çalışma alanı",
   "Live": "Yayında",
   "Draft": "Taslak",
@@ -75,8 +84,8 @@ const tr = {
   "Open the customer portal": "Müşteri portalını aç",
   "Restaurant portal": "Restoran portalı",
   "Manage your menu, brand, and restaurant information.": "Menünüzü, markanızı ve restoran bilgilerinizi yönetin.",
-  "First visit? Open the activation link sent by your MenuApp operator to choose a password.": "İlk ziyaretiniz mi? Şifre belirlemek için MenuApp yöneticinizin gönderdiği aktivasyon bağlantısını açın.",
-  "MenuApp staff?": "MenuApp personeli misiniz?",
+  "First visit? Open the activation link sent by your Deniz Ajans operator to choose a password.": "İlk ziyaretiniz mi? Şifre belirlemek için Deniz Ajans yöneticinizin gönderdiği aktivasyon bağlantısını açın.",
+  "Deniz Ajans staff?": "Deniz Ajans personeli misiniz?",
   "Operator sign in": "Yönetici girişi",
   "Back to dashboard": "Panele dön",
   "Back to portal": "Portala dön",
@@ -154,7 +163,7 @@ const tr = {
   "Share this one-time activation link:": "Bu tek kullanımlık aktivasyon bağlantısını paylaşın:",
   "Copy link": "Bağlantıyı kopyala",
   "Open activation": "Aktivasyonu aç",
-  "Welcome to Menufy": "Menufy'ye hoş geldiniz",
+  "Welcome to Deniz Ajans": "Deniz Ajans’a hoş geldiniz",
   "Let’s get your menu ready": "Menünüzü hazırlayalım",
   "Next": "Sıradaki",
   "Go to overview": "Genel bakışa git",
@@ -337,6 +346,14 @@ const ar: Record<keyof typeof tr, string> = {
   "Interface language": "لغة الواجهة",
   "All restaurants": "كل المطاعم",
   "Restaurant overview": "نظرة عامة على المطعم",
+  "Operator dashboard": "لوحة المشغّل",
+  "Username or email": "اسم المستخدم أو البريد الإلكتروني",
+  "Menu enquiries": "طلبات القائمة",
+  "Requests submitted through the Deniz Ajans homepage.": "الطلبات المرسلة عبر الصفحة الرئيسية لـ Deniz Ajans.",
+  "No enquiries yet.": "لا توجد طلبات بعد.",
+  "Enquiry pages": "صفحات الطلبات",
+  "Previous page": "الصفحة السابقة",
+  "Next page": "الصفحة التالية",
   "Restaurant workspace": "مساحة عمل المطعم",
   "Live": "منشور",
   "Draft": "مسودة",
@@ -372,8 +389,8 @@ const ar: Record<keyof typeof tr, string> = {
   "Open the customer portal": "فتح بوابة العميل",
   "Restaurant portal": "بوابة المطعم",
   "Manage your menu, brand, and restaurant information.": "أدر قائمتك وعلامتك التجارية ومعلومات مطعمك.",
-  "First visit? Open the activation link sent by your MenuApp operator to choose a password.": "هل هذه زيارتك الأولى؟ افتح رابط التفعيل الذي أرسله مشغّل MenuApp لاختيار كلمة مرور.",
-  "MenuApp staff?": "هل أنت من فريق MenuApp؟",
+  "First visit? Open the activation link sent by your Deniz Ajans operator to choose a password.": "هل هذه زيارتك الأولى؟ افتح رابط التفعيل الذي أرسله مشغّل Deniz Ajans لاختيار كلمة مرور.",
+  "Deniz Ajans staff?": "هل أنت من فريق Deniz Ajans؟",
   "Operator sign in": "دخول المشغّل",
   "Back to dashboard": "العودة إلى لوحة التحكم",
   "Back to portal": "العودة إلى البوابة",
@@ -451,7 +468,7 @@ const ar: Record<keyof typeof tr, string> = {
   "Share this one-time activation link:": "شارك رابط التفعيل لمرة واحدة:",
   "Copy link": "نسخ الرابط",
   "Open activation": "فتح التفعيل",
-  "Welcome to Menufy": "مرحباً بك في Menufy",
+  "Welcome to Deniz Ajans": "مرحباً بك في Deniz Ajans",
   "Let’s get your menu ready": "لنجهّز قائمتك",
   "Next": "التالي",
   "Go to overview": "الذهاب إلى النظرة العامة",
@@ -628,6 +645,8 @@ type TranslationKey = keyof typeof tr;
 
 export function translatePanel(locale: PanelLocale, key: TranslationKey | string): string {
   if (locale === "en") return key;
+  const operatorCopy = operatorSettingsCopy[locale][key];
+  if (operatorCopy) return operatorCopy;
   if (locale === "ru") return RU_PANEL[key] ?? key;
   if (locale !== "tr" && locale !== "ar") return EXTRA_PANEL[locale]?.[key] ?? key;
   const dictionary = locale === "tr" ? tr : ar;

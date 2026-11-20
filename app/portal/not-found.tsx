@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { ArrowLeft, Store } from "lucide-react";
+import { AuthShell } from "@/components/shared/AuthShell";
 import { Button } from "@/components/ui/button";
 
 export default function PortalNotFound() {
   return (
-    <main className="flex min-h-dvh items-center justify-center bg-muted/30 p-4">
-      <div className="w-full max-w-lg rounded-xl border bg-background p-8 text-center shadow-sm">
+    <AuthShell>
+      <div className="panel-state w-full max-w-lg rounded-xl border bg-background p-8 text-center shadow-sm">
         <Store className="mx-auto size-9 text-muted-foreground" />
         <h1 className="mt-4 text-xl font-semibold">Location unavailable</h1>
         <p className="mt-2 text-muted-foreground">
@@ -21,6 +22,6 @@ export default function PortalNotFound() {
           Restaurant overview
         </Button>
       </div>
-    </main>
+    </AuthShell>
   );
 }

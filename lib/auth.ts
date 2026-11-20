@@ -4,7 +4,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import { isOperatorEmail } from "@/lib/operator-access";
+import { hasOperatorAccess, isOperatorEmail } from "@/lib/operator-access";
 
 export const SESSION_COOKIE = "menuapp_session";
 const SESSION_DAYS = 30;
@@ -23,20 +23,24 @@ function sessionCookieOptions(expires?: Date) {
   };
 }
 
-export async function createOperatorSession(operatorId: string): Promise<void> {
+export async function createOperatorSession(operatorId: string, passwordHash: string): Promise<boolean> {
   const token = randomBytes(32).toString("base64url");
   const expiresAt = new Date(Date.now() + SESSION_DAYS * 24 * 60 * 60 * 1000);
 
-  await prisma.operatorSession.create({
-    data: {
-      operatorId,
-      tokenHash: sessionHash(token),
-      expiresAt,
-    },
+  const created = await prisma.$transaction(async (tx) => {
+    // Serialize session creation with password changes and suspension.
+    const [operator] = await tx.$queryRaw<Array<{
+      email: string; isActive: boolean; agencyManaged: boolean; passwordHash: string;
+    }>>`SELECT "email", "isActive", "agencyManaged", "passwordHash" FROM "Operator" WHERE "id" = ${operatorId} FOR UPDATE`;
+    if (!operator || !hasOperatorAccess(operator) || operator.passwordHash !== passwordHash) return false;
+    await tx.operatorSession.create({ data: { operatorId, tokenHash: sessionHash(token), expiresAt } });
+    return true;
   });
+  if (!created) return false;
 
   const cookieStore = await cookies();
   cookieStore.set(SESSION_COOKIE, token, sessionCookieOptions(expiresAt));
+  return true;
 }
 
 export async function deleteOperatorSession(): Promise<void> {
@@ -66,8 +70,7 @@ export async function getOperator() {
   if (
     !session ||
     session.expiresAt <= new Date() ||
-    !session.operator.isActive ||
-    !isOperatorEmail(session.operator.email)
+    !hasOperatorAccess(session.operator)
   ) {
     return null;
   }
@@ -75,6 +78,8 @@ export async function getOperator() {
   return {
     id: session.operator.id,
     email: session.operator.email,
+    isOwner: isOperatorEmail(session.operator.email),
+    sessionId: session.id,
   };
 }
 

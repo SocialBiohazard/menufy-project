@@ -10,7 +10,7 @@ export default function DashboardError({
   unstable_retry: () => void;
 }) {
   return (
-    <div className="rounded-xl border bg-background p-10 text-center">
+    <div className="panel-state rounded-xl border bg-background p-10 text-center">
       <AlertTriangle className="mx-auto size-9 text-destructive" />
       <h1 className="mt-4 text-xl font-semibold">The dashboard could not load</h1>
       <p className="mt-2 text-muted-foreground">

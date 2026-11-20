@@ -61,7 +61,7 @@ export function RestaurantWorkspaceHeader({
   }
 
   return (
-    <header className="space-y-4">
+    <header className="workspace-header space-y-4">
       <Link
         href={backHref}
         className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
@@ -73,7 +73,7 @@ export function RestaurantWorkspaceHeader({
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
           <div className="mb-1 flex flex-wrap items-center gap-2">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+            <p className="text-xs font-semibold text-muted-foreground">
               {t("Restaurant workspace")}
             </p>
             <Badge variant={isPublished ? "default" : "secondary"}>
@@ -81,7 +81,7 @@ export function RestaurantWorkspaceHeader({
             </Badge>
             {hasUnpublishedChanges && <Badge variant="outline">{t("Unpublished changes")}</Badge>}
           </div>
-          <h1 className="truncate text-2xl font-semibold sm:text-3xl">{name}</h1>
+          <h1 className="text-2xl font-semibold sm:text-3xl">{name}</h1>
           <p className="mt-1 text-sm text-muted-foreground">/{slug}</p>
         </div>
 
@@ -122,7 +122,7 @@ export function RestaurantWorkspaceHeader({
 
       <nav
         aria-label={`${name} ${t("workspace")}`}
-        className="flex gap-1 overflow-x-auto rounded-lg border bg-background p-1"
+        className="workspace-tabs"
       >
         <Button
           size="sm"

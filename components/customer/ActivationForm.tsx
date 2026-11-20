@@ -11,12 +11,12 @@ import { Label } from "@/components/ui/label";
 export function ActivationForm({ token, email }: { token: string; email: string }) {
   const [state, action, pending] = useActionState(activateCustomer, { error: null });
   return (
-    <Card className="w-full max-w-md">
+    <Card className="auth-card">
       <CardHeader>
-        <div className="mb-2 flex size-10 items-center justify-center rounded-lg bg-foreground text-background">
+        <div className="auth-icon">
           <KeyRound className="size-5" />
         </div>
-        <CardTitle className="text-2xl">Activate restaurant access</CardTitle>
+        <CardTitle className="auth-title"><h1>Activate restaurant access</h1></CardTitle>
         <CardDescription>
           Create the password for <span className="font-medium text-foreground">{email}</span>.
         </CardDescription>

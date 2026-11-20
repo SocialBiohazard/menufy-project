@@ -1,6 +1,8 @@
 import "dotenv/config";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../generated/prisma/client";
+import { publishedSnapshotFor } from "../lib/menu";
+import { DEFAULT_THEME_ID } from "../lib/themes";
 
 const adapter = new PrismaPg({
   connectionString: process.env.DIRECT_URL ?? process.env.DATABASE_URL,
@@ -101,52 +103,64 @@ const MENU: SeedCat[] = [
 
 async function main() {
   const slug = "zeytin-atesi";
-  await prisma.restaurant.deleteMany({ where: { slug } });
+  if (await prisma.restaurant.findUnique({ where: { slug }, select: { id: true } })) {
+    console.log("Demo slug already exists. Its data was preserved.");
+    return;
+  }
 
-  await prisma.restaurant.create({
-    data: {
-      slug,
-      businessName: "Zeytin & Ateş",
-      businessType: "Anadolu Ateş Mutfağı",
-      slogan: "Odun ateşinde, sabırla.",
-      sloganEn: "Wood-fired, and worth the wait.",
-      sloganAr: "على نار الحطب، بصبر.",
-      coverImage: img("zeytin-cover", 1200, 900),
-      logo: img("zeytin-logo", 200, 200),
-      templateType: "warm-editorial",
-      defaultLang: "tr",
-      enabledLangs: ["tr", "en", "ar"],
-      isPublished: true,
-      categories: {
-        create: MENU.map((cat, ci) => ({
-          name: cat.name,
-          nameEn: cat.nameEn,
-          nameAr: cat.nameAr,
-          imageUrl: cat.img,
-          sortOrder: ci,
-          items: {
-            create: cat.items.map((it, ii) => ({
-              name: it.name,
-              nameEn: it.nameEn,
-              nameAr: it.nameAr,
-              description: it.description,
-              descriptionEn: it.descriptionEn,
-              descriptionAr: it.descriptionAr,
-              price: it.price,
-              imageUrl: it.img,
-              ingredients: it.ingredients,
-              isNew: it.isNew ?? false,
-              isFeatured: it.isFeatured ?? false,
-              isAvailable: it.available ?? true,
-              sortOrder: ii,
-              allergens: it.allergens?.length
-                ? { create: it.allergens.map((id) => ({ allergen: { connect: { id } } })) }
-                : undefined,
-            })),
-          },
-        })),
+  await prisma.$transaction(async (tx) => {
+    const restaurant = await tx.restaurant.create({
+      data: {
+        slug,
+        businessName: "Zeytin & Ateş",
+        businessType: "Anadolu Ateş Mutfağı",
+        slogan: "Odun ateşinde, sabırla.",
+        sloganEn: "Wood-fired, and worth the wait.",
+        sloganAr: "على نار الحطب، بصبر.",
+        coverImage: img("zeytin-cover", 1200, 900),
+        logo: img("zeytin-logo", 200, 200),
+        templateType: DEFAULT_THEME_ID,
+        defaultLang: "tr",
+        enabledLangs: ["tr", "en", "ar"],
+        categories: {
+          create: MENU.map((cat, ci) => ({
+            name: cat.name,
+            nameEn: cat.nameEn,
+            nameAr: cat.nameAr,
+            imageUrl: cat.img,
+            sortOrder: ci,
+            items: {
+              create: cat.items.map((it, ii) => ({
+                name: it.name,
+                nameEn: it.nameEn,
+                nameAr: it.nameAr,
+                description: it.description,
+                descriptionEn: it.descriptionEn,
+                descriptionAr: it.descriptionAr,
+                price: it.price,
+                imageUrl: it.img,
+                ingredients: it.ingredients,
+                isNew: it.isNew ?? false,
+                isFeatured: it.isFeatured ?? false,
+                isAvailable: it.available ?? true,
+                sortOrder: ii,
+                allergens: it.allergens?.length
+                  ? { create: it.allergens.map((id) => ({ allergen: { connect: { id } } })) }
+                  : undefined,
+              })),
+            },
+          })),
+        },
       },
-    },
+    });
+    const snapshot = await publishedSnapshotFor(restaurant.id, tx);
+    if (!snapshot) throw new Error("Could not capture the demo menu.");
+
+    const now = new Date();
+    await tx.restaurant.update({
+      where: { id: restaurant.id },
+      data: { isPublished: true, publishedSnapshot: snapshot, publishedAt: now, draftUpdatedAt: now },
+    });
   });
 
   console.log(`Seeded demo restaurant "/${slug}".`);

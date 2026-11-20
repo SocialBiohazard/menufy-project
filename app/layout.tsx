@@ -25,7 +25,7 @@ const dmSerif = DM_Serif_Display({ variable: "--font-dm-serif", subsets: ["latin
 const sora = Sora({ variable: "--font-sora", subsets: ["latin"], display: "swap" });
 
 export const metadata: Metadata = {
-  title: "MenuApp",
+  title: "Deniz Ajans",
   description: "Digital QR menus for restaurants",
 };
 

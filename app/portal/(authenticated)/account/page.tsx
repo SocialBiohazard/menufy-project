@@ -48,7 +48,7 @@ export default async function CustomerAccountPage() {
 
   return (
     <div className="space-y-6">
-      <div>
+      <div className="panel-page-head panel-page-heading">
         <h1 className="text-2xl font-semibold">{t("Account settings")}</h1>
         <p className="text-muted-foreground">{customer.account.name} · {customer.account.plan.toLowerCase()} {t("plan")}</p>
       </div>

@@ -1,3 +1,4 @@
+import { localOperatorAlias } from "@/lib/operator-access";
 import { LoginForm } from "@/components/admin/LoginForm";
 import { getOperator } from "@/lib/auth";
 import { redirect } from "next/navigation";
@@ -7,14 +8,14 @@ import { getPanelLocale } from "@/lib/panel-i18n";
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ error?: string; lang?: string }>;
 }) {
   if (await getOperator()) redirect("/dashboard");
-  const locale = await getPanelLocale();
-  const { error } = await searchParams;
+  const { error, lang } = await searchParams;
+  const locale = await getPanelLocale(lang);
   const initialError = error === "unauthorized"
     ? "This account is not authorized to access the operator dashboard."
     : null;
 
-  return <PanelI18nProvider locale={locale}><LoginForm initialError={initialError} /></PanelI18nProvider>;
+  return <PanelI18nProvider locale={locale}><LoginForm initialError={initialError} allowUsername={Boolean(localOperatorAlias())} /></PanelI18nProvider>;
 }

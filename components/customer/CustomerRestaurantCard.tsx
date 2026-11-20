@@ -51,9 +51,9 @@ export function CustomerRestaurantCard({
   return (
     <Card>
       <CardHeader className="space-y-2">
-        <div className="flex items-start justify-between gap-3">
+        <div className="restaurant-card-header">
           <div>
-            <h2 className="font-semibold">
+            <h2 className="restaurant-card-title">
               {canEdit ? (
                 <Link
                   href={`/portal/restaurants/${restaurant.id}`}
@@ -65,7 +65,7 @@ export function CustomerRestaurantCard({
                 restaurant.businessName
               )}
             </h2>
-            <p className="text-sm text-muted-foreground">/{restaurant.slug} · {t(restaurant.role.toLowerCase())}</p>
+            <p className="break-words text-sm text-muted-foreground">/{restaurant.slug} · {t(restaurant.role.toLowerCase())}</p>
           </div>
           <Badge variant={published ? "default" : "secondary"}>{t(published ? "Live" : "Offline")}</Badge>
         </div>

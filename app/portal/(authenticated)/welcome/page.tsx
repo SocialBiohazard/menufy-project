@@ -61,8 +61,8 @@ export default async function CustomerWelcomePage() {
 
   return (
     <div className="space-y-8">
-      <div>
-        <Badge variant="secondary" className="mb-3">{t("Welcome to Menufy")}</Badge>
+      <div className="panel-page-head panel-page-heading">
+        <Badge variant="secondary" className="mb-3">{t("Welcome to Deniz Ajans")}</Badge>
         <h1 className="text-3xl font-semibold">{t("Let’s get your menu ready")}</h1>
         <p className="mt-2 max-w-2xl text-muted-foreground">
           {t("Follow these steps in order. Your live menu will not change until you explicitly publish.")}

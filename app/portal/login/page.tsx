@@ -7,10 +7,10 @@ import { getPanelLocale } from "@/lib/panel-i18n";
 export default async function CustomerLoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ changed?: string }>;
+  searchParams: Promise<{ changed?: string; lang?: string }>;
 }) {
   if (await getCustomerUser()) redirect("/portal");
-  const locale = await getPanelLocale();
   const query = await searchParams;
+  const locale = await getPanelLocale(query.lang);
   return <PanelI18nProvider locale={locale}><CustomerLoginForm message={query.changed ? "Password updated. Sign in again." : undefined} /></PanelI18nProvider>;
 }

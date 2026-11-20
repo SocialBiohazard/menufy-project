@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Building2, Plus, UtensilsCrossed } from "lucide-react";
+import { Plus, UtensilsCrossed } from "lucide-react";
 import { listRestaurants } from "@/lib/admin-data";
 import { Button } from "@/components/ui/button";
 import { RestaurantCard } from "@/components/admin/RestaurantCard";
@@ -11,7 +11,7 @@ export default async function DashboardPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex items-center justify-between">
+      <div className="panel-page-head">
         <div>
           <h1 className="text-2xl font-semibold">{t("Restaurants")}</h1>
           <p className="text-sm text-muted-foreground">
@@ -19,10 +19,6 @@ export default async function DashboardPage() {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button variant="outline" nativeButton={false} render={<Link href="/dashboard/customers" />}>
-            <Building2 className="size-4" />
-            {t("Customers")}
-          </Button>
           <Button nativeButton={false} render={<Link href="/dashboard/restaurants/new" />}>
             <Plus className="size-4" />
             {t("New restaurant")}

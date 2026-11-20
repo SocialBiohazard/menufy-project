@@ -8,25 +8,33 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { AuthShell } from "@/components/shared/AuthShell";
 import { PanelLanguageSwitcher } from "@/components/shared/PanelLanguageSwitcher";
 import { usePanelI18n } from "@/components/shared/PanelI18nProvider";
 
 export function CustomerLoginForm({ message }: { message?: string }) {
-  const { t } = usePanelI18n();
+  const { t, locale } = usePanelI18n();
   const [state, action, pending] = useActionState(loginCustomer, { error: null });
   return (
-    <div className="flex min-h-dvh items-center justify-center bg-muted/40 p-4">
-      <Card className="w-full max-w-sm">
+    <AuthShell>
+      <Card className="auth-card">
         <CardHeader>
-          <div className="mb-2 flex size-10 items-center justify-center rounded-lg bg-foreground text-background">
+          <div className="auth-icon">
             <Building2 className="size-5" />
           </div>
-          <CardTitle className="text-2xl">{t("Restaurant portal")}</CardTitle>
+          <CardTitle className="auth-title"><h1>{t("Restaurant portal")}</h1></CardTitle>
           <CardDescription>{t("Manage your menu, brand, and restaurant information.")}</CardDescription>
-          <div className="pt-2"><PanelLanguageSwitcher /></div>
+          <div className="auth-language"><PanelLanguageSwitcher /></div>
+          <p className="text-sm text-muted-foreground">
+            {t("Deniz Ajans staff?")}{" "}
+            <Link href="/login" className="font-semibold text-foreground underline underline-offset-4">
+              {t("Operator sign in")}
+            </Link>
+          </p>
         </CardHeader>
         <CardContent>
           <form action={action} className="space-y-4">
+            <input type="hidden" name="locale" value={locale} />
             <div className="space-y-2">
               <Label htmlFor="customer-email">{t("Email")}</Label>
               <Input id="customer-email" name="email" type="email" autoComplete="email" required />
@@ -41,19 +49,13 @@ export function CustomerLoginForm({ message }: { message?: string }) {
               {pending ? t("Signing in…") : t("Sign in")}
             </Button>
           </form>
-          <div className="mt-5 space-y-3 border-t pt-4 text-center text-sm text-muted-foreground">
+          <div className="mt-6 space-y-3 border-t pt-5 text-sm text-muted-foreground">
             <p>
-              {t("First visit? Open the activation link sent by your MenuApp operator to choose a password.")}
-            </p>
-            <p>
-              {t("MenuApp staff?")}{" "}
-              <Link href="/login" className="font-medium text-foreground underline-offset-4 hover:underline">
-                {t("Operator sign in")}
-              </Link>
+              {t("First visit? Open the activation link sent by your Deniz Ajans operator to choose a password.")}
             </p>
           </div>
         </CardContent>
       </Card>
-    </div>
+    </AuthShell>
   );
 }

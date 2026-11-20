@@ -14,35 +14,39 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { AuthShell } from "@/components/shared/AuthShell";
 import { PanelLanguageSwitcher } from "@/components/shared/PanelLanguageSwitcher";
 import { usePanelI18n } from "@/components/shared/PanelI18nProvider";
 
-export function LoginForm({ initialError }: { initialError: string | null }) {
-  const { t } = usePanelI18n();
+export function LoginForm({ initialError, allowUsername }: { initialError: string | null; allowUsername: boolean }) {
+  const { t, locale } = usePanelI18n();
   const [state, action, pending] = useActionState(loginOperator, {
     error: initialError,
   });
 
   return (
-    <div className="flex min-h-dvh items-center justify-center bg-muted/40 p-4">
-      <Card className="w-full max-w-sm">
+    <AuthShell>
+      <Card className="auth-card">
         <CardHeader>
-          <div className="mb-2 flex size-10 items-center justify-center rounded-lg bg-foreground text-background">
+          <div className="auth-icon">
             <UtensilsCrossed className="size-5" />
           </div>
-          <CardTitle className="text-2xl">MenuApp operator</CardTitle>
+          <CardTitle className="auth-title"><h1>{t("Operator dashboard")}</h1></CardTitle>
           <CardDescription>{t("Manage restaurants, customers, and publishing.")}</CardDescription>
-          <div className="pt-2"><PanelLanguageSwitcher /></div>
+          <div className="auth-language"><PanelLanguageSwitcher /></div>
         </CardHeader>
         <CardContent>
           <form action={action} className="flex flex-col gap-4">
+            <input type="hidden" name="locale" value={locale} />
             <div className="flex flex-col gap-2">
-              <Label htmlFor="email">{t("Email")}</Label>
+              <Label htmlFor="email">{t(allowUsername ? "Username or email" : "Email")}</Label>
               <Input
                 id="email"
                 name="email"
-                type="email"
-                autoComplete="email"
+                type={allowUsername ? "text" : "email"}
+                autoComplete="username"
+                autoCapitalize="none"
+                spellCheck={false}
                 required
               />
             </div>
@@ -65,7 +69,8 @@ export function LoginForm({ initialError }: { initialError: string | null }) {
               {pending ? t("Signing in…") : t("Sign in")}
             </Button>
           </form>
-          <p className="mt-5 border-t pt-4 text-center text-sm text-muted-foreground">
+          <p className="mt-4 text-sm text-muted-foreground">{t("Forgot your password? Ask your agency owner for a recovery link.")}</p>
+          <p className="mt-6 border-t pt-5 text-sm text-muted-foreground">
             {t("Restaurant customer?")}{" "}
             <Link href="/portal/login" className="font-medium text-foreground underline-offset-4 hover:underline">
               {t("Open the customer portal")}
@@ -73,6 +78,6 @@ export function LoginForm({ initialError }: { initialError: string | null }) {
           </p>
         </CardContent>
       </Card>
-    </div>
+    </AuthShell>
   );
 }

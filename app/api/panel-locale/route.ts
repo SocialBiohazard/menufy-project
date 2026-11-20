@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { isPanelLocale } from "@/lib/panel-i18n-shared";
-import { PANEL_LOCALE_COOKIE } from "@/lib/panel-i18n";
+import { PANEL_LOCALE_COOKIE, panelLocaleCookieOptions } from "@/lib/panel-i18n";
 
 export async function POST(request: Request) {
   const body: unknown = await request.json().catch(() => null);
@@ -14,13 +14,7 @@ export async function POST(request: Request) {
   }
 
   const response = NextResponse.json({ locale });
-  response.cookies.set(PANEL_LOCALE_COOKIE, locale, {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    path: "/",
-    maxAge: 60 * 60 * 24 * 365,
-  });
+  response.cookies.set(PANEL_LOCALE_COOKIE, locale, panelLocaleCookieOptions);
   return response;
 }
 

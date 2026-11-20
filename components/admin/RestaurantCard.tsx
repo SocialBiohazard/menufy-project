@@ -69,9 +69,9 @@ export function RestaurantCard({ restaurant }: { restaurant: RestaurantCardData 
   return (
     <Card className="flex flex-col">
       <CardHeader>
-        <div className="flex items-start justify-between gap-2">
+        <div className="restaurant-card-header">
           <div className="min-w-0">
-            <h3 className="truncate font-semibold">
+            <h3 className="restaurant-card-title">
               <Link
                 href={`/dashboard/restaurants/${restaurant.id}`}
                 className="hover:underline"
@@ -79,7 +79,7 @@ export function RestaurantCard({ restaurant }: { restaurant: RestaurantCardData 
                 {restaurant.businessName}
               </Link>
             </h3>
-            <p className="truncate text-sm text-muted-foreground">
+            <p className="break-words text-sm text-muted-foreground">
               /{restaurant.slug}
               {restaurant.businessType ? ` · ${restaurant.businessType}` : ""}
             </p>
@@ -144,9 +144,9 @@ export function RestaurantCard({ restaurant }: { restaurant: RestaurantCardData 
           <AlertDialogTrigger
             render={
               <Button
-                size="sm"
+                size="icon-sm"
                 variant="ghost"
-                className="text-destructive"
+                className="ms-auto text-destructive"
                 aria-label={`Delete ${restaurant.businessName}`}
               />
             }
