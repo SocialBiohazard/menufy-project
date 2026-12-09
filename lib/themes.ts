@@ -11,9 +11,23 @@ import type { CSSProperties } from "react";
 
 export type ThemeMode = "light" | "dark";
 
+/**
+ * Page structure. "classic" is the original stacked card list; the others are
+ * separate layouts (components/menu/*Menu.tsx), not just recolors.
+ */
+export type MenuLayout = "classic" | "showcase" | "ledger" | "inci";
+
+export const LAYOUT_LABELS: Record<MenuLayout, string> = {
+  classic: "Card list",
+  showcase: "Photo grid",
+  ledger: "Printed menu",
+  inci: "Category-first (İnci)",
+};
+
 export interface ThemeTokens {
   label: string;
   blurb: string; // one-line description for the picker
+  layout?: MenuLayout; // defaults to "classic"
   mode: ThemeMode;
   colors: {
     background: string;
@@ -37,9 +51,60 @@ export interface ThemeTokens {
 export const DEFAULT_THEME_ID = "terracotta";
 
 export const THEMES: Record<string, ThemeTokens> = {
+  // Photo-first grid with an item detail sheet. For places whose dishes sell on looks:
+  // burgers, cafés, patisseries, breakfast spots.
+  vitrin: {
+    label: "Vitrin",
+    blurb: "Photo grid. Big dish photos two per row; tap a dish for details.",
+    layout: "showcase",
+    mode: "light",
+    colors: {
+      background: "#FFFFFF",
+      surface: "#F3F4F6",
+      surfaceAlt: "#E9EBEF",
+      text: "#16202A",
+      textMuted: "#5E6773",
+      border: "#E1E4E8",
+      accent: "#D93A2B",
+      accentText: "#FFFFFF",
+      primary: "#16202A",
+      secondary: "#3D4C5C",
+      heroScrim: "linear-gradient(180deg, rgba(22,32,42,0) 40%, rgba(22,32,42,0.55) 100%)",
+    },
+    fonts: { display: "var(--font-space-grotesk)", body: "var(--font-inter)" },
+    radiusCard: "14px",
+    shadow: "none",
+    heroHeight: "34vh",
+  },
+  // Text-led printed menu card. No photos needed. For meyhanes, fine dining and
+  // any menu where the client has no dish photography.
+  defter: {
+    label: "Defter",
+    blurb: "Printed menu card. Elegant text list with prices aligned; no photos needed.",
+    layout: "ledger",
+    mode: "light",
+    colors: {
+      background: "#F7F8FA",
+      surface: "#FFFFFF",
+      surfaceAlt: "#ECEFF3",
+      text: "#1E2A3D",
+      textMuted: "#5D6878",
+      border: "#D5DBE3",
+      accent: "#1F6B57",
+      accentText: "#FFFFFF",
+      primary: "#1E2A3D",
+      secondary: "#1F6B57",
+      heroScrim: "linear-gradient(180deg, rgba(30,42,61,0.15), rgba(30,42,61,0.7))",
+    },
+    fonts: { display: "var(--font-dm-serif)", body: "var(--font-inter)" },
+    radiusCard: "0px",
+    shadow: "none",
+    heroHeight: "28vh",
+  },
   "inci-heritage": {
     label: "İnci Heritage",
     blurb: "Burgundy-and-gold heritage menu with category-first navigation.",
+    layout: "inci",
     mode: "light",
     colors: {
       background: "#F6EFE2",
