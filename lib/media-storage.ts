@@ -73,10 +73,27 @@ function evictCachedImage(key: string) {
   mediaCache.bytes -= previous.body.byteLength;
 }
 
+let warnedAboutEphemeralStorage = false;
+
 function storageDriver(): StorageDriver {
   const configured = process.env.MEDIA_STORAGE_DRIVER?.toLowerCase();
-  if (configured === "local" || configured === "s3") return configured;
-  return process.env.NODE_ENV === "production" ? "s3" : "local";
+  const driver: StorageDriver =
+    configured === "local" || configured === "s3"
+      ? configured
+      : process.env.NODE_ENV === "production"
+        ? "s3"
+        : "local";
+  if (
+    driver === "local" &&
+    process.env.RAILWAY_ENVIRONMENT_NAME &&
+    !warnedAboutEphemeralStorage
+  ) {
+    warnedAboutEphemeralStorage = true;
+    console.error(
+      "[media] MEDIA_STORAGE_DRIVER is local on Railway: uploads are written to the container disk and are lost on every redeploy or restart. Use s3 with the bucket variables.",
+    );
+  }
+  return driver;
 }
 
 function s3Config() {
@@ -246,7 +263,11 @@ async function loadManagedImage(valid: string): Promise<ManagedImage | null> {
       contentLength: object.ContentLength ?? body.byteLength,
       contentType: object.ContentType ?? "image/webp",
     };
-  } catch {
+  } catch (error) {
+    const name = (error as { name?: string } | null)?.name;
+    if (name !== "NoSuchKey" && name !== "NotFound") {
+      console.error(`[media] Failed to read ${valid} from storage:`, error);
+    }
     return null;
   }
 }
@@ -276,8 +297,9 @@ export async function deleteManagedImages(
         Delete: { Objects: keys.map((Key) => ({ Key })), Quiet: true },
       }),
     );
-  } catch {
+  } catch (error) {
     // Media cleanup is best-effort and must never roll back a successful DB edit.
+    console.error("[media] Failed to delete stored images:", error);
   }
 }
 

@@ -109,7 +109,8 @@ export async function uploadImage(formData: FormData): Promise<UploadResult> {
       publicHostname: restaurant.publicHostname,
     }));
     return { ok: true, url };
-  } catch {
+  } catch (error) {
+    console.error(`[media] Failed to store ${path}:`, error);
     return { ok: false, error: "Media storage is not configured or unavailable" };
   }
 }

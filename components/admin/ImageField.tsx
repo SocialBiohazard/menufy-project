@@ -11,6 +11,11 @@ import {
 import { ImagePlus, Loader2, X } from "lucide-react";
 import { toast } from "sonner";
 import { discardUploadedImage, uploadImage } from "@/lib/actions/media";
+import {
+  ImagePreparationError,
+  looksLikeImage,
+  prepareImageForUpload,
+} from "@/lib/client-image";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { usePanelI18n } from "@/components/shared/PanelI18nProvider";
@@ -51,22 +56,37 @@ export const ImageField = forwardRef<ImageFieldHandle, {
     };
   }, [slug]);
 
-  function onFile(file: File) {
-    if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) {
+  function onFile(original: File) {
+    if (!looksLikeImage(original)) {
       toast.error(t("Use a PNG, JPEG, or WebP image"));
       return;
     }
-    if (file.size > 8 * 1024 * 1024) {
-      toast.error(t("Image must be smaller than 8 MB"));
-      return;
-    }
-    const fd = new FormData();
-    fd.append("file", file);
-    fd.append("slug", slug);
-    fd.append("kind", kind);
     startTransition(async () => {
-      const res = await uploadImage(fd);
-      if (!res.ok) toast.error(res.error);
+      let file: File;
+      try {
+        file = await prepareImageForUpload(original);
+      } catch (error) {
+        toast.error(
+          t(
+            error instanceof ImagePreparationError
+              ? error.message
+              : "The image could not be opened",
+          ),
+        );
+        return;
+      }
+      const fd = new FormData();
+      fd.append("file", file);
+      fd.append("slug", slug);
+      fd.append("kind", kind);
+      let res: Awaited<ReturnType<typeof uploadImage>>;
+      try {
+        res = await uploadImage(fd);
+      } catch {
+        toast.error(t("Upload failed. Check your connection and try again"));
+        return;
+      }
+      if (!res.ok) toast.error(t(res.error));
       else {
         const previousSessionUpload = sessionUploadRef.current;
         sessionUploadRef.current = res.url;
@@ -127,7 +147,7 @@ export const ImageField = forwardRef<ImageFieldHandle, {
           id={inputId}
           ref={inputRef}
           type="file"
-          accept="image/png,image/jpeg,image/webp"
+          accept="image/*,.heic,.heif"
           className="hidden"
           onChange={(e) => {
             const file = e.target.files?.[0];

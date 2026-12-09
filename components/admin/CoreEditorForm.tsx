@@ -372,7 +372,7 @@ export function CoreEditorForm({
                 ref={logoFieldRef}
                 value={f.logo}
                 onChange={(url) => set("logo", url)}
-                slug={f.slug}
+                slug={restaurant.slug}
                 kind="logo"
                 label="Logo"
               />
@@ -380,7 +380,7 @@ export function CoreEditorForm({
                 ref={coverFieldRef}
                 value={f.coverImage}
                 onChange={(url) => set("coverImage", url)}
-                slug={f.slug}
+                slug={restaurant.slug}
                 kind="cover"
                 label="Cover image"
               />
@@ -412,7 +412,7 @@ export function CoreEditorForm({
               ref={splashFieldRef}
               value={f.splashImage}
               onChange={(url) => set("splashImage", url)}
-              slug={f.slug}
+              slug={restaurant.slug}
               kind="splash"
               label="Splash background (optional)"
             />
