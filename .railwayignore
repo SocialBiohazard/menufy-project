@@ -1,0 +1,10 @@
+# Keep `railway up` uploads to the app itself (matches the old release packaging).
+# Research and local tooling folders are not part of the build and break type-checking.
+old_plans/
+reference/
+.local/
+.claude/
+.data/
+.next/
+node_modules/
+generated/
