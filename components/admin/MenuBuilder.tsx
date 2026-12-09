@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import {
   ChevronDown,
   ChevronUp,
+  FileSpreadsheet,
   GripVertical,
   Pencil,
   Plus,
@@ -33,6 +34,7 @@ import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { CategoryDialog } from "@/components/admin/CategoryDialog";
 import { ItemDialog } from "@/components/admin/ItemDialog";
+import { MenuImportDialog } from "@/components/admin/MenuImportDialog";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -49,14 +51,17 @@ import { usePanelI18n } from "@/components/shared/PanelI18nProvider";
 export function MenuBuilder({
   restaurantId,
   restaurantSlug,
+  restaurantName = "",
   initialCategories,
   allergens,
 }: {
   restaurantId: string;
   restaurantSlug: string;
+  restaurantName?: string;
   initialCategories: BuilderCategory[];
   allergens: AllergenOption[];
 }) {
+  const [importOpen, setImportOpen] = useState(false);
   const { t } = usePanelI18n();
   const router = useRouter();
   const [categories, setCategories] = useState(initialCategories);
@@ -196,15 +201,32 @@ export function MenuBuilder({
           <h2 className="text-sm font-semibold text-muted-foreground">
             {t("Categories")}
           </h2>
-          <Button
-            size="xs"
-            variant="outline"
-            onClick={() => setCatDialog({ open: true })}
-          >
-            <Plus className="size-3.5" />
-            {t("Add")}
-          </Button>
+          <div className="flex gap-1.5">
+            <Button
+              size="xs"
+              variant="outline"
+              onClick={() => setImportOpen(true)}
+            >
+              <FileSpreadsheet className="size-3.5" />
+              {t("Import")}
+            </Button>
+            <Button
+              size="xs"
+              variant="outline"
+              onClick={() => setCatDialog({ open: true })}
+            >
+              <Plus className="size-3.5" />
+              {t("Add")}
+            </Button>
+          </div>
         </div>
+        <MenuImportDialog
+          restaurantId={restaurantId}
+          restaurantName={restaurantName}
+          hasExistingMenu={categories.length > 0}
+          open={importOpen}
+          onOpenChange={setImportOpen}
+        />
 
         {categories.length === 0 && (
           <p className="rounded-md border border-dashed p-4 text-center text-sm text-muted-foreground">

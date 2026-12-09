@@ -44,6 +44,7 @@ export default async function MenuBuilderPage({
       <MenuBuilder
         restaurantId={restaurant.id}
         restaurantSlug={restaurant.slug}
+        restaurantName={restaurant.businessName}
         initialCategories={restaurant.categories.map(toBuilderCategory)}
         allergens={allergens.map((a) => ({
           id: a.id,
