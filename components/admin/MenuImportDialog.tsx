@@ -4,11 +4,9 @@ import { useRef, useState, useTransition } from "react";
 import {
   AlertTriangle,
   Check,
-  ClipboardCopy,
   Download,
   FileSpreadsheet,
   Loader2,
-  Sparkles,
 } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -16,7 +14,7 @@ import {
   previewMenuImport,
   type ImportMode,
 } from "@/lib/actions/menu-import";
-import { aiPromptText, templateCsv } from "@/lib/menu-import-template";
+import { templateCsv } from "@/lib/menu-import-template";
 import type { ParsedMenu } from "@/lib/menu-import";
 import { formatPrice } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
@@ -36,11 +34,8 @@ const COPY = {
     title: "Import menu",
     description: "Add a whole menu at once from an Excel or CSV file.",
     step1: "1. Get the file ready",
-    step1Body: "Download the template and fill it in, or let an AI assistant (ChatGPT, Claude, Gemini) build it from a photo or PDF of the menu.",
+    step1Body: "Download the template, fill in one row per item in Excel or Google Sheets, and save it as .xlsx or .csv.",
     download: "Download template",
-    copyPrompt: "Copy AI prompt",
-    promptCopied: "Prompt copied. Paste it into ChatGPT together with the menu photo or PDF.",
-    copyFailed: "Copying is blocked in this browser. Download the template instead.",
     step2: "2. Upload the file",
     choose: "Choose .xlsx or .csv file",
     orPaste: "…or paste the table here",
@@ -62,11 +57,8 @@ const COPY = {
     title: "Menü içe aktar",
     description: "Tüm menüyü Excel veya CSV dosyasından tek seferde ekleyin.",
     step1: "1. Dosyayı hazırlayın",
-    step1Body: "Şablonu indirip doldurun ya da bir yapay zekâ asistanından (ChatGPT, Claude, Gemini) menü fotoğrafı veya PDF'inden dosyayı hazırlamasını isteyin.",
+    step1Body: "Şablonu indirin, Excel veya Google E-Tablolar'da her ürün için bir satır doldurun ve .xlsx ya da .csv olarak kaydedin.",
     download: "Şablonu indir",
-    copyPrompt: "Yapay zekâ komutunu kopyala",
-    promptCopied: "Komut kopyalandı. ChatGPT'ye menü fotoğrafı veya PDF ile birlikte yapıştırın.",
-    copyFailed: "Bu tarayıcı kopyalamaya izin vermiyor. Bunun yerine şablonu indirin.",
     step2: "2. Dosyayı yükleyin",
     choose: ".xlsx veya .csv dosyası seç",
     orPaste: "…veya tabloyu buraya yapıştırın",
@@ -127,18 +119,9 @@ export function MenuImportDialog({
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = "menu-sablonu.csv";
+    link.download = `${restaurantName.trim() || "menu"} - menu-sablonu.csv`;
     link.click();
     URL.revokeObjectURL(url);
-  }
-
-  async function copyPrompt() {
-    try {
-      await navigator.clipboard.writeText(aiPromptText(restaurantName));
-      toast.success(copy.promptCopied);
-    } catch {
-      toast.error(copy.copyFailed);
-    }
   }
 
   function check(nextFile: File | null = file) {
@@ -194,11 +177,6 @@ export function MenuImportDialog({
                 <Button type="button" variant="outline" size="sm" onClick={downloadTemplate}>
                   <Download className="size-4" />
                   {copy.download}
-                </Button>
-                <Button type="button" variant="outline" size="sm" onClick={copyPrompt}>
-                  <Sparkles className="size-4" />
-                  {copy.copyPrompt}
-                  <ClipboardCopy className="size-3.5 opacity-60" />
                 </Button>
               </div>
             </section>
