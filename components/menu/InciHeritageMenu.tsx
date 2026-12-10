@@ -485,6 +485,7 @@ function LanguageSwitch({
       language={lang}
       onChange={onChange}
       light={light}
+      inci
     />
   );
 }

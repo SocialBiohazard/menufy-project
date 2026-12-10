@@ -28,7 +28,7 @@ export default async function DinerPage({
   searchParams,
 }: {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ preview?: string }>;
+  searchParams: Promise<{ preview?: string; layout?: string; style?: string; lang?: string }>;
 }) {
   const { slug } = await params;
   const query = await searchParams;
@@ -37,5 +37,14 @@ export default async function DinerPage({
     ? await getRestaurantForVisualPreview(slug)
     : await getPublishedRestaurant(slug);
   if (!menu) notFound();
-  return <MenuTemplate menu={menu} />;
+  // Development-only: try any layout/style combination on real data.
+  const preview = canPreview && (query.layout || query.style || query.lang)
+    ? {
+        ...menu,
+        menuLayout: query.layout ?? menu.menuLayout,
+        templateType: query.style ?? menu.templateType,
+        defaultLang: query.lang ?? menu.defaultLang,
+      }
+    : menu;
+  return <MenuTemplate menu={preview} />;
 }

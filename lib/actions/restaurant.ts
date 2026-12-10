@@ -120,6 +120,7 @@ export async function updateRestaurantCore(
       slug: d.slug,
       businessType: d.businessType || null,
       templateType: d.templateType,
+      menuLayout: d.menuLayout,
       categoryNavigationStyle: d.categoryNavigationStyle,
       defaultLang: d.defaultLang,
       enabledLangs: d.enabledLangs,

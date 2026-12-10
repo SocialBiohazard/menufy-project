@@ -135,7 +135,8 @@ model Restaurant {
   publicHostname    String?   @unique
   lastPriceChangeAt DateTime?
 
-  templateType String // key into the code-level template registry
+  templateType String // key into the code-level style registry (lib/themes.ts)
+  menuLayout   String? // page structure (lib/menu-layouts.ts); null = the style's default
 
   // Palette knobs — the whole theming system. Map to --menu-* CSS variables.
   themeAccent     String? // --menu-accent

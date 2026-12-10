@@ -18,6 +18,8 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       // Sample/demo imagery.
       { protocol: "https", hostname: "images.unsplash.com" },
+      // Local previews of live menus (scripts/seed-demo-from-live.ts).
+      { protocol: "https", hostname: "deniz-ajans.com", pathname: "/media/**" },
       { protocol: "https", hostname: "picsum.photos" },
     ],
   },

@@ -1,6 +1,7 @@
 import type { Restaurant } from "@/generated/prisma/client";
 import type { CoreFormData } from "@/components/admin/CoreEditorForm";
 import type { Lang } from "@/lib/i18n";
+import { isMenuLayoutId } from "@/lib/menu-layouts";
 import { normalizeFooterVisibility, normalizeWeeklyHours } from "@/lib/restaurant-footer";
 
 function workingHoursText(value: unknown, field = "display"): string {
@@ -16,6 +17,7 @@ export function restaurantToCoreFormData(r: Restaurant): CoreFormData {
     slug: r.slug,
     businessType: r.businessType ?? "",
     templateType: r.templateType,
+    menuLayout: isMenuLayoutId(r.menuLayout) ? r.menuLayout : null,
     categoryNavigationStyle: r.categoryNavigationStyle,
     defaultLang: r.defaultLang as Lang,
     enabledLangs: r.enabledLangs as Lang[],

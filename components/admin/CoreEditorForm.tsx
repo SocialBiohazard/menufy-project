@@ -4,7 +4,9 @@ import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { slugify } from "@/lib/slug";
-import { THEMES, resolveTheme } from "@/lib/themes";
+import { resolveTheme } from "@/lib/themes";
+import type { MenuLayoutId } from "@/lib/menu-layouts";
+import { TemplatePicker } from "@/components/admin/TemplatePicker";
 import { updateRestaurantCore } from "@/lib/actions/restaurant";
 import { LANGS, LANGUAGE_NAMES, type Lang } from "@/lib/i18n";
 import { ImageField, type ImageFieldHandle } from "@/components/admin/ImageField";
@@ -32,11 +34,6 @@ import { usePanelI18n } from "@/components/shared/PanelI18nProvider";
 
 const LANG_LABEL = LANGUAGE_NAMES;
 
-const themeOptions = Object.entries(THEMES).map(([id, t]) => ({
-  value: id,
-  label: t.label,
-}));
-
 const OVERRIDES = [
   { key: "themeAccent", token: "accent", label: "Accent" },
   { key: "themePrimary", token: "primary", label: "Primary" },
@@ -48,6 +45,7 @@ const OVERRIDES = [
 
 const SETTINGS_SECTIONS = [
   { id: "basics", label: "Basics" },
+  { id: "template", label: "Template" },
   { id: "branding", label: "Branding" },
   { id: "public-address", label: "Public address" },
   { id: "restaurant-details", label: "Details" },
@@ -64,6 +62,7 @@ export interface CoreFormData {
   slug: string;
   businessType: string;
   templateType: string;
+  menuLayout: MenuLayoutId | null;
   categoryNavigationStyle: "DRILLDOWN" | "ACCORDION";
   defaultLang: Lang;
   enabledLangs: Lang[];
@@ -201,6 +200,7 @@ export function CoreEditorForm({
         slug: f.slug,
         businessType: f.businessType,
         templateType: f.templateType,
+        menuLayout: f.menuLayout,
         categoryNavigationStyle: f.categoryNavigationStyle,
         defaultLang: f.defaultLang,
         enabledLangs: f.enabledLangs,
@@ -339,25 +339,22 @@ export function CoreEditorForm({
                 placeholder="e.g. Kebapçı"
               />
             </div>
-            <div className="flex flex-col gap-2">
-              <Label>{t("Template")}</Label>
-              <Select
-                value={f.templateType}
-                onValueChange={(v) => set("templateType", v ?? f.templateType)}
-                disabled={customerMode}
-              >
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {themeOptions.map((o) => (
-                    <SelectItem key={o.value} value={o.value}>
-                      {o.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
+          </CardContent>
+        </Card>
+
+        {/* Template: layout + style */}
+        <Card id="template">
+          <CardHeader>
+            <CardTitle className="text-base"><h2>{t("Template")}</h2></CardTitle>
+          </CardHeader>
+          <CardContent>
+            <TemplatePicker
+              styleId={f.templateType}
+              layout={f.menuLayout}
+              onStyle={(id) => set("templateType", id)}
+              onLayout={(id) => set("menuLayout", id)}
+              disabled={customerMode}
+            />
           </CardContent>
         </Card>
 

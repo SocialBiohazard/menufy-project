@@ -1,33 +1,22 @@
 import type { CSSProperties } from "react";
 
+import type { MenuLayoutId } from "@/lib/menu-layouts";
+
 /**
- * A theme is a pure token set. The menu template renders identically for every
- * theme; only these tokens change. To add a NEW theme, add one entry to
- * `THEMES` (and register its font in app/layout.tsx if new). No component edits.
+ * A STYLE is a token set: colours, typefaces, corner radius. It does not decide
+ * the page structure; that is the restaurant's LAYOUT (lib/menu-layouts.ts).
+ * Every layout reads the same --menu-* variables, so any style works with any
+ * layout. `layout` below is only the default suggested for a new restaurant.
  *
- * Per-restaurant palette overrides (Restaurant.theme* columns) merge on top, so
- * a restaurant keeps a theme's layout/feel while swapping its brand colors.
+ * Per-restaurant palette overrides (Restaurant.theme* columns) merge on top.
  */
 
 export type ThemeMode = "light" | "dark";
 
-/**
- * Page structure. "classic" is the original stacked card list; the others are
- * separate layouts (components/menu/*Menu.tsx), not just recolors.
- */
-export type MenuLayout = "classic" | "showcase" | "ledger" | "inci";
-
-export const LAYOUT_LABELS: Record<MenuLayout, string> = {
-  classic: "Card list",
-  showcase: "Photo grid",
-  ledger: "Printed menu",
-  inci: "Category-first (İnci)",
-};
-
 export interface ThemeTokens {
   label: string;
   blurb: string; // one-line description for the picker
-  layout?: MenuLayout; // defaults to "classic"
+  layout?: MenuLayoutId; // default layout for this style; falls back to "list"
   mode: ThemeMode;
   colors: {
     background: string;
@@ -51,12 +40,12 @@ export interface ThemeTokens {
 export const DEFAULT_THEME_ID = "terracotta";
 
 export const THEMES: Record<string, ThemeTokens> = {
-  // Photo-first grid with an item detail sheet. For places whose dishes sell on looks:
-  // burgers, cafés, patisseries, breakfast spots.
+  // Clean white with a chili-red accent and a grotesk. Lets food photos carry the
+  // colour; default for the photo grid.
   vitrin: {
     label: "Vitrin",
-    blurb: "Photo grid. Big dish photos two per row; tap a dish for details.",
-    layout: "showcase",
+    blurb: "Crisp white with chili red. Lets food photos do the talking.",
+    layout: "grid",
     mode: "light",
     colors: {
       background: "#FFFFFF",
@@ -71,17 +60,17 @@ export const THEMES: Record<string, ThemeTokens> = {
       secondary: "#3D4C5C",
       heroScrim: "linear-gradient(180deg, rgba(22,32,42,0) 40%, rgba(22,32,42,0.55) 100%)",
     },
-    fonts: { display: "var(--font-space-grotesk)", body: "var(--font-inter)" },
+    fonts: { display: "var(--font-space-grotesk)", body: "var(--font-space-grotesk)" },
     radiusCard: "14px",
     shadow: "none",
     heroHeight: "34vh",
   },
-  // Text-led printed menu card. No photos needed. For meyhanes, fine dining and
-  // any menu where the client has no dish photography.
+  // Ink-on-paper: cool paper white, navy ink, bottle green. Default for the
+  // printed-menu layout.
   defter: {
     label: "Defter",
-    blurb: "Printed menu card. Elegant text list with prices aligned; no photos needed.",
-    layout: "ledger",
+    blurb: "Navy ink on cool paper with a bottle-green accent. Quiet and classic.",
+    layout: "printed",
     mode: "light",
     colors: {
       background: "#F7F8FA",
@@ -96,7 +85,7 @@ export const THEMES: Record<string, ThemeTokens> = {
       secondary: "#1F6B57",
       heroScrim: "linear-gradient(180deg, rgba(30,42,61,0.15), rgba(30,42,61,0.7))",
     },
-    fonts: { display: "var(--font-dm-serif)", body: "var(--font-inter)" },
+    fonts: { display: "var(--font-dm-serif)", body: "var(--font-newsreader)" },
     radiusCard: "0px",
     shadow: "none",
     heroHeight: "28vh",
@@ -104,7 +93,7 @@ export const THEMES: Record<string, ThemeTokens> = {
   "inci-heritage": {
     label: "İnci Heritage",
     blurb: "Burgundy-and-gold heritage menu with category-first navigation.",
-    layout: "inci",
+    layout: "inci", // the İnci layout is only offered with this style
     mode: "light",
     colors: {
       background: "#F6EFE2",

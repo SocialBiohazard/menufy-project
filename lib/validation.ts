@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { isValidTimezone } from "@/lib/restaurant-footer";
 import { LANGS } from "@/lib/i18n";
+import { MENU_LAYOUT_IDS } from "@/lib/menu-layouts";
 export { LANGS };
 
 const slugField = z
@@ -104,6 +105,7 @@ export const restaurantCoreSchema = z.object({
   slug: slugField,
   businessType: optionalText(80, "Business type is too long"),
   templateType: z.string().min(1),
+  menuLayout: z.enum(MENU_LAYOUT_IDS).nullable(),
   categoryNavigationStyle: z.enum(["DRILLDOWN", "ACCORDION"]),
   defaultLang: z.enum(LANGS),
   enabledLangs: z.array(z.enum(LANGS)).min(1, "Enable at least one language"),
